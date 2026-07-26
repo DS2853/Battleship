@@ -103,5 +103,101 @@ function seeded(seed) {
   ok(shots <= 100, "AI wins within 100 shots (took " + shots + ")");
 })();
 
+// --- edge cases: bounds & placement boundaries ---
+(function () {
+  var b = Game.createBoard();
+  ok(Game.canPlace(b, 0, 5, 5, true), "carrier fits exactly at right edge (col 5)");
+  ok(!Game.canPlace(b, 0, 6, 5, true), "carrier one past right edge rejected");
+  ok(Game.canPlace(b, 5, 0, 5, false), "carrier fits exactly at bottom edge (row 5)");
+  ok(!Game.canPlace(b, 6, 0, 5, false), "carrier one past bottom edge rejected");
+  ok(!Game.canPlace(b, -1, 0, 2, true), "negative row rejected");
+  ok(!Game.canPlace(b, 0, -1, 2, false), "negative col rejected");
+
+  // failed placement must not mutate the board
+  ok(!Game.placeShip(b, "Carrier", 5, 0, 6, true), "off-board placeShip returns false");
+  eq(b.ships.length, 0, "off-board placement leaves no ship");
+  var occupied = 0;
+  for (var r = 0; r < b.size; r++)
+    for (var c = 0; c < b.size; c++) if (b.grid[r][c] !== null) occupied++;
+  eq(occupied, 0, "off-board placement leaves grid empty");
+})();
+
+// --- edge cases: fireAt out of bounds & post-win ---
+(function () {
+  var b = Game.createBoard();
+  Game.placeShip(b, "Destroyer", 2, 0, 0, true);
+  eq(Game.fireAt(b, -1, 0).result, "repeat", "fire negative row is a no-op repeat");
+  eq(Game.fireAt(b, 0, 10).result, "repeat", "fire past right edge is a no-op repeat");
+  eq(Game.fireAt(b, 99, 99).result, "repeat", "fire far out of bounds is a no-op repeat");
+
+  Game.fireAt(b, 0, 0);
+  var winShot = Game.fireAt(b, 0, 1);
+  eq(winShot.win, true, "win recorded");
+  // firing again after the game is over just repeats, never a new hit/miss
+  eq(Game.fireAt(b, 0, 0).result, "repeat", "cell already hit repeats after win");
+  eq(Game.fireAt(b, 5, 5).result, "miss", "untouched water still resolves after win");
+})();
+
+// --- edge cases: clearShips & empty-board allSunk ---
+(function () {
+  var b = Game.createBoard();
+  eq(Game.allSunk(b), false, "empty board is not 'all sunk'");
+  Game.placeShip(b, "Destroyer", 2, 2, 2, true);
+  Game.placeShip(b, "Cruiser", 3, 4, 4, true);
+  Game.clearShips(b);
+  eq(b.ships.length, 0, "clearShips removes all ships");
+  var occupied = 0;
+  for (var r = 0; r < b.size; r++)
+    for (var c = 0; c < b.size; c++) if (b.grid[r][c] !== null) occupied++;
+  eq(occupied, 0, "clearShips empties the grid");
+})();
+
+// --- edge cases: randomize is deterministic for a given seed ---
+(function () {
+  function layout(seed) {
+    var b = Game.createBoard();
+    Game.randomizeBoard(b, seeded(seed));
+    return JSON.stringify(b.grid);
+  }
+  eq(layout(123), layout(123), "same seed -> identical enemy layout");
+  ok(layout(123) !== layout(124), "different seeds -> different layouts");
+})();
+
+// --- edge cases: AI target queue behavior ---
+(function () {
+  var ai = AI.createAI(10);
+  // A hit (not sunk) should queue the 4 orthogonal neighbors and fire them next.
+  AI.register(ai, 5, 5, "hit", null);
+  eq(ai.queue.length, 4, "hit queues 4 neighbors");
+  var picks = {};
+  for (var i = 0; i < 4; i++) {
+    var mv = AI.chooseMove(ai);
+    ok(mv !== null, "queued move available");
+    picks[mv[0] + "," + mv[1]] = true;
+    AI.register(ai, mv[0], mv[1], "miss", null);
+  }
+  ok(picks["4,5"] && picks["6,5"] && picks["5,4"] && picks["5,6"], "queue drains the 4 neighbors first");
+
+  // Sinking clears the chase queue.
+  var ai2 = AI.createAI(10);
+  AI.register(ai2, 3, 3, "hit", null);
+  ok(ai2.queue.length > 0, "chase queue populated");
+  AI.register(ai2, 3, 4, "hit", "Destroyer");
+  eq(ai2.queue.length, 0, "sinking a ship clears the chase queue");
+})();
+
+// --- edge cases: hunt uses checkerboard parity, and exhaustion returns null ---
+(function () {
+  var ai = AI.createAI(10);
+  var mv = AI.chooseMove(ai, seeded(9));
+  eq((mv[0] + mv[1]) % 2, 0, "first hunt move is on the checkerboard parity");
+
+  // Exhaust the whole board; chooseMove must return null with nothing left.
+  var full = AI.createAI(10);
+  for (var r = 0; r < 10; r++)
+    for (var c = 0; c < 10; c++) AI.register(full, r, c, "miss", null);
+  eq(AI.chooseMove(full), null, "AI returns null when board is exhausted");
+})();
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);
