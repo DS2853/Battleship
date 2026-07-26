@@ -54,7 +54,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       o.start();
       o.stop(audioCtx.currentTime + dur);
-    } catch (e) {
+    } catch {
       /* ignore audio errors */
     }
   }

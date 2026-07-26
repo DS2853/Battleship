@@ -44,10 +44,16 @@ Without a seed, the enemy fleet is placed randomly each game.
 - **Target:** after a hit, it queues the four adjacent cells and works them until
   the ship is sunk, then goes back to hunting.
 
-## Tests
+## Tests & lint
+The game has no runtime dependencies; the only dev dependency is ESLint for
+linting. Install it once with `npm install`, then:
 ```bash
-node tests.js
+npm test      # runs tests.js (node tests.js)
+npm run lint  # runs eslint .
 ```
-Covers placement/overlap/bounds rules, firing (hit/miss/repeat), sinking and win
-detection, that Randomize always places all 5 ships without overlap, and that the
-AI always finishes a game without repeating a cell.
+`node tests.js` works with zero install. Tests cover placement/overlap/bounds
+rules, firing (hit/miss/repeat, out-of-bounds, post-win), sinking and win
+detection, `clearShips`, deterministic seeded layouts, that Randomize always
+places all 5 ships without overlap, and the AI (checkerboard hunt, target-queue
+around hits, queue-clear on sink, board exhaustion, and finishing a game without
+repeating a cell).

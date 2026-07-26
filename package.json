@@ -1,0 +1,14 @@
+{
+  "name": "battleship",
+  "version": "1.0.0",
+  "description": "Single-player vs AI Battleship — standalone browser game (no runtime dependencies).",
+  "private": true,
+  "scripts": {
+    "test": "node tests.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5"
+  }
+}
