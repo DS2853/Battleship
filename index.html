@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Battleship — vs Computer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>⚓ Battleship</h1>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="btn ghost" title="Toggle sound">🔊 Sound: On</button>
+        <button id="newGame" class="btn ghost">New Game</button>
+      </div>
+    </header>
+
+    <p id="status" class="status">Place your fleet to begin.</p>
+
+    <!-- SETUP PHASE -->
+    <section id="setup" class="panel">
+      <div class="setup-controls">
+        <div class="ship-tray" id="shipTray"></div>
+        <div class="setup-buttons">
+          <button id="rotateBtn" class="btn">Rotate: Horizontal (R)</button>
+          <button id="randomizeBtn" class="btn">Randomize</button>
+          <button id="clearBtn" class="btn ghost">Clear</button>
+          <button id="startBtn" class="btn primary" disabled>Start Battle</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <h2 class="board-title">Your Waters</h2>
+        <div id="setupBoard" class="board" aria-label="Your placement board"></div>
+        <p class="hint">Click a cell to drop the selected ship. Press <kbd>R</kbd> to rotate.</p>
+      </div>
+    </section>
+
+    <!-- BATTLE PHASE -->
+    <section id="battle" class="panel hidden">
+      <div class="boards">
+        <div class="board-wrap">
+          <h2 class="board-title">Enemy Waters <span class="sub">(click to fire)</span></h2>
+          <div id="enemyBoard" class="board enemy" aria-label="Enemy board"></div>
+          <div id="enemyFleet" class="fleet-status"></div>
+        </div>
+        <div class="board-wrap">
+          <h2 class="board-title">Your Fleet</h2>
+          <div id="playerBoard" class="board" aria-label="Your board"></div>
+          <div id="playerFleet" class="fleet-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIN / LOSE OVERLAY -->
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h2 id="overlayTitle">Victory!</h2>
+        <p id="overlaySub"></p>
+        <button id="overlayBtn" class="btn primary">Play Again</button>
+      </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
